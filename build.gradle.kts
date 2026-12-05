@@ -1,8 +1,9 @@
-// AGP 9 trae Kotlin integrado; estas lineas fijan Kotlin 2.3.20 y el plugin de KSP.
+// AGP 9 trae Kotlin integrado; estas lineas fijan Kotlin 2.3.20 y los plugins de KSP y Google Services.
 buildscript {
     dependencies {
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.20")
         classpath("com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.14")
+        classpath("com.google.gms:google-services:4.6.0")
     }
 }
 
