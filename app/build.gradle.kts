@@ -81,7 +81,7 @@ dependencies {
     // Glide (imagenes desde una URL)
     implementation("com.github.bumptech.glide:glide:4.16.0")
 
-    // Lottie (animacion de la huella)
+    // Lottie (animaciones)
     implementation("com.airbnb.android:lottie:6.7.1")
 
     // Dagger Hilt
@@ -93,7 +93,4 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0")
-
-    // Huella (biometria)
-    implementation("androidx.biometric:biometric:1.1.0")
 }
