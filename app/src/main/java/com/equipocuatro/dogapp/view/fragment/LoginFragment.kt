@@ -45,9 +45,10 @@ class LoginFragment : Fragment() {
     }
 
     private fun validarCampos() {
-        val llenos = loginViewModel.camposLlenos(email(), password())
-        binding.btnLogin.isEnabled = llenos
-        binding.tvRegistrate.isEnabled = llenos
+        val cargando = loginViewModel.progressState.value == true
+        val activos = loginViewModel.camposLlenos(email(), password()) && !cargando
+        binding.btnLogin.isEnabled = activos
+        binding.tvRegistrate.isEnabled = activos
     }
 
     private fun loginUser() {
@@ -60,6 +61,8 @@ class LoginFragment : Fragment() {
 
     private fun observadorViewModel() {
         loginViewModel.isLogin.observe(viewLifecycleOwner) { isLogin ->
+            if (isLogin == null) return@observe
+            loginViewModel.resultadoMostrado()
             if (isLogin) {
                 irAlHome()
             } else {
@@ -67,6 +70,8 @@ class LoginFragment : Fragment() {
             }
         }
         loginViewModel.isRegister.observe(viewLifecycleOwner) { userResponse ->
+            if (userResponse == null) return@observe
+            loginViewModel.resultadoMostrado()
             if (userResponse.isRegister) {
                 irAlHome()
             } else {
@@ -75,6 +80,7 @@ class LoginFragment : Fragment() {
         }
         loginViewModel.progressState.observe(viewLifecycleOwner) { status ->
             binding.progress.isVisible = status
+            validarCampos()
         }
     }
 
