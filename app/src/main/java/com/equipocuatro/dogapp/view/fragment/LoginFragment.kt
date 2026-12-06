@@ -1,6 +1,5 @@
 package com.equipocuatro.dogapp.view.fragment
 
-import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -48,7 +47,6 @@ class LoginFragment : Fragment() {
     private fun validarCampos() {
         val llenos = loginViewModel.camposLlenos(email(), password())
         binding.btnLogin.isEnabled = llenos
-        binding.btnLogin.setTypeface(null, if (llenos) Typeface.BOLD else Typeface.NORMAL)
         binding.tvRegistrate.isEnabled = llenos
     }
 
