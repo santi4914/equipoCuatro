@@ -32,7 +32,7 @@ con la etiqueta `proyecto-1`.
 
 Librerías: Navigation 2.10.2, Room 2.8.5, Lifecycle (ViewModel y LiveData) 2.11.0,
 corrutinas 1.11.0, RecyclerView 1.4.0, CardView 1.0.0, Retrofit 3.0.0 con convertidor Gson
-(API https://dog.ceo/dog-api/), Glide 4.16.0 (imágenes desde una URL) y Lottie 6.7.1.
+(API https://dog.ceo/dog-api/), Glide 4.16.0 (imágenes desde una URL) y Lottie 6.7.1 (ícono animado del Splash).
 
 ## Arquitectura
 
@@ -48,17 +48,20 @@ Paquete base `com.equipocuatro.dogapp`:
 | `webservice` | `ApiService`: endpoints de la API dog.ceo con Retrofit |
 | `di` | `Module`: módulo de Dagger Hilt (`@InstallIn(SingletonComponent::class)`) que provee con `@Provides` y `@Singleton` la base de datos, el DAO, Retrofit, `ApiService`, `FirebaseAuth` y `FirebaseFirestore` |
 | `repository` | `CitaRepository` (`@Inject constructor`): acceso a los datos y a la API en `Dispatchers.IO` con corrutinas; `LoginRepository`: registro e inicio de sesión con Firebase Authentication |
-| `viewmodel` | `CitaViewModel` (`@HiltViewModel`): `LiveData` de las citas, de las razas y del estado de carga; `LoginViewModel` (`@HiltViewModel`): resultado del login y del registro |
+| `viewmodel` | `CitaViewModel` (`@HiltViewModel`): `LiveData` de las citas, de las razas y del estado de carga; `LoginViewModel` (`@HiltViewModel`): resultado del login y del registro; `SplashViewModel` (`@HiltViewModel`): espera de 5 s antes del login |
 | `view` | `MainActivity` (`@AndroidEntryPoint`, contenedor de Navigation) y `fragment`, `adapter`, `viewholder` |
 | `utils` | `Constants` (base de datos, claves de los `Bundle` y URL de la API) |
 
-Navegación (`res/navigation/nav_graph.xml`), destino inicial **Login**:
+Navegación (`res/navigation/nav_graph.xml`), destino inicial **Splash**:
 
 ```
-Login ──> Home ──> Nueva Cita ──> Home
-           └────> Detalle ──> Editar ──> Home
-                     └──────> Home
+Splash ──> Login ──> Home ──> Nueva Cita ──> Home
+                      └────> Detalle ──> Editar ──> Home
+                                └──────> Home
 ```
+
+Splash → Login y Login → Home sacan de la pila la ventana anterior (`popUpTo` inclusivo):
+con el botón atrás del teléfono en el Login o en el Home se sale de la app.
 
 La cita seleccionada viaja entre fragments en un `Bundle` con la clave
 `Constants.CLAVE_CITA` (`Cita` es `Serializable`).
@@ -91,6 +94,15 @@ Desde la terminal (en la raíz del proyecto):
 ```
 
 El APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
+
+### Ventana Splash
+
+Cada vez que se abre la app aparece el Splash: fondo gris oscuro azulado (`#212930`, el del
+pantallazo), un corgi animado con Lottie (`res/raw/corgi_corriendo.json`) y el título «DogApp».
+Los 5 segundos se cuentan desde que el ícono ya se anima en pantalla, viven en `SplashViewModel`
+(no vuelven a empezar al girar el teléfono) y luego se abre el Login. En Android 12 o superior,
+el splash del sistema usa el mismo color y no muestra ícono (`res/values-v31/themes.xml`), así
+no se ven dos splash seguidos.
 
 ### Probar el login y el registro
 
@@ -139,4 +151,5 @@ documenta en un `.env.example` sin valores reales.
 | Recurso | Dónde se usa | Autor y licencia |
 |---|---|---|
 | Perro del enunciado (`res/drawable-*/img_perro.webp` y el ícono `res/mipmap-*`) | Login, Home e ícono de la app | «[View of adorable brown and white pet dog](https://www.freepik.com/free-psd/view-adorable-brown-white-pet-dog_38708533.htm)» (Freepik #38708533, la misma foto del pantallazo del enunciado), Designed by [Freepik](https://www.freepik.com). Recurso gratuito de Freepik, que exige esta atribución. Aquí se recortó con el encuadre del enunciado, se escaló por densidad y se puso sobre fondo gris para el ícono. |
+| Animación «[Corgi running](https://lottiefiles.com/free-animation/corgi-running-r7PYocqCb6)» (`res/raw/corgi_corriendo.json`) | Ícono animado del Splash | Hùng Hoàng en LottieFiles, Lottie Simple License (`licencias/Lottie_Simple_License.txt`): uso libre, también comercial; la atribución no es obligatoria, pero se recomienda. |
 | Fuente Lilita One (`res/font/lilita_one.ttf`) | Título «DogApp» | Juan Montoreano, SIL Open Font License 1.1 (`licencias/OFL_LilitaOne.txt`). |
