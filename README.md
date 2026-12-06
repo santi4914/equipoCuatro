@@ -32,8 +32,7 @@ con la etiqueta `proyecto-1`.
 
 Librerías: Navigation 2.10.2, Room 2.8.5, Lifecycle (ViewModel y LiveData) 2.11.0,
 corrutinas 1.11.0, RecyclerView 1.4.0, CardView 1.0.0, Retrofit 3.0.0 con convertidor Gson
-(API https://dog.ceo/dog-api/), Glide 4.16.0 (imágenes desde una URL), Lottie 6.7.1 y
-Biometric 1.1.0.
+(API https://dog.ceo/dog-api/), Glide 4.16.0 (imágenes desde una URL) y Lottie 6.7.1.
 
 ## Arquitectura
 
@@ -44,12 +43,12 @@ Paquete base `com.equipocuatro.dogapp`:
 
 | Paquete | Contenido |
 |---|---|
-| `model` | `Cita` (entidad de Room; el `id` autogenerado es el turno) y las respuestas de la API (`RazasModelResponse`, `ImagenRazaModelResponse`) |
+| `model` | `Cita` (entidad de Room; el `id` autogenerado es el turno), `UserRequest` y `UserResponse` (login y registro) y las respuestas de la API (`RazasModelResponse`, `ImagenRazaModelResponse`) |
 | `data` | `CitaDao` y `CitaDB` (base de datos local SQLite con Room) |
 | `webservice` | `ApiService`: endpoints de la API dog.ceo con Retrofit |
 | `di` | `Module`: módulo de Dagger Hilt (`@InstallIn(SingletonComponent::class)`) que provee con `@Provides` y `@Singleton` la base de datos, el DAO, Retrofit, `ApiService`, `FirebaseAuth` y `FirebaseFirestore` |
-| `repository` | `CitaRepository` (`@Inject constructor`): acceso a los datos y a la API en `Dispatchers.IO` con corrutinas |
-| `viewmodel` | `CitaViewModel` (`@HiltViewModel`): `LiveData` de las citas, de las razas y del estado de carga |
+| `repository` | `CitaRepository` (`@Inject constructor`): acceso a los datos y a la API en `Dispatchers.IO` con corrutinas; `LoginRepository`: registro e inicio de sesión con Firebase Authentication |
+| `viewmodel` | `CitaViewModel` (`@HiltViewModel`): `LiveData` de las citas, de las razas y del estado de carga; `LoginViewModel` (`@HiltViewModel`): resultado del login y del registro |
 | `view` | `MainActivity` (`@AndroidEntryPoint`, contenedor de Navigation) y `fragment`, `adapter`, `viewholder` |
 | `utils` | `Constants` (base de datos, claves de los `Bundle` y URL de la API) |
 
@@ -93,26 +92,19 @@ Desde la terminal (en la raíz del proyecto):
 
 El APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
 
-### Probar el login con huella en el emulador
+### Probar el login y el registro
 
-La ventana de huella solo aparece si el dispositivo tiene una huella registrada (sin huella,
-Android muestra su propio mensaje, por ejemplo «No fingerprints enrolled»). En el emulador:
+El login usa Firebase Authentication con correo y contraseña (contraseña de exactamente
+6 números, el mínimo que acepta Firebase). Los botones «Login» y «Regístrate» se activan
+cuando los dos campos tienen texto.
 
-1. Registrar una huella. Android exige un bloqueo de pantalla, así que primero se pone un PIN
-   de prueba y luego se abre el registro de huellas:
-   ```bash
-   adb shell locksettings set-pin 1234
-   adb shell am start -a android.settings.FINGERPRINT_ENROLL
-   ```
-   Escribir el PIN, aceptar y, cuando pida tocar el sensor, simular el dedo varias veces
-   hasta que diga «Fingerprint added»:
-   ```bash
-   adb emu finger touch 1
-   ```
-2. Abrir DogApp y tocar la huella animada. Con la ventana abierta:
-   - `adb emu finger touch 1` → huella registrada: entra al Home.
-   - `adb emu finger touch 2` → huella no registrada: el dispositivo muestra su error y no deja
-     entrar.
+1. Escribir un correo que no esté registrado y una contraseña de 6 números y tocar
+   **Regístrate**: crea el usuario en Firebase y abre el Home. Si el correo ya existe, muestra
+   el Toast «Error en el registro».
+2. Con un usuario ya registrado, tocar **Login**: abre el Home. Si el correo o la contraseña
+   no coinciden, muestra el Toast «Login incorrecto».
+
+Los usuarios creados se ven en la consola de Firebase, en **Authentication › Users**.
 
 ## Flujo de trabajo
 
@@ -146,6 +138,5 @@ documenta en un `.env.example` sin valores reales.
 
 | Recurso | Dónde se usa | Autor y licencia |
 |---|---|---|
-| Perro del enunciado (`res/drawable-*/img_perro.webp` y el ícono `res/mipmap-*`) | Login y ícono de la app | «[View of adorable brown and white pet dog](https://www.freepik.com/free-psd/view-adorable-brown-white-pet-dog_38708533.htm)» (Freepik #38708533, la misma foto del pantallazo del enunciado), Designed by [Freepik](https://www.freepik.com). Recurso gratuito de Freepik, que exige esta atribución. Aquí se recortó con el encuadre del enunciado, se escaló por densidad y se puso sobre fondo gris para el ícono. |
-| Animación de huella (`res/raw/huella_escaneo.json`) | Login | «[Fingerprint biometric scan](https://lottiefiles.com/free-animation/fingerprint-biometric-scan-Ni4jlplq4h)», Ivan Kuznetsov (LottieFiles), Lottie Simple License (`licencias/Lottie_Simple_License.txt`). |
+| Perro del enunciado (`res/drawable-*/img_perro.webp` y el ícono `res/mipmap-*`) | Login, Home e ícono de la app | «[View of adorable brown and white pet dog](https://www.freepik.com/free-psd/view-adorable-brown-white-pet-dog_38708533.htm)» (Freepik #38708533, la misma foto del pantallazo del enunciado), Designed by [Freepik](https://www.freepik.com). Recurso gratuito de Freepik, que exige esta atribución. Aquí se recortó con el encuadre del enunciado, se escaló por densidad y se puso sobre fondo gris para el ícono. |
 | Fuente Lilita One (`res/font/lilita_one.ttf`) | Título «DogApp» | Juan Montoreano, SIL Open Font License 1.1 (`licencias/OFL_LilitaOne.txt`). |

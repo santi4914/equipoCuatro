@@ -27,8 +27,9 @@ class MainActivity : AppCompatActivity() {
     private fun aplicarMargenesDelSistema() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { vista, insets ->
             val barras = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val teclado = insets.getInsets(WindowInsetsCompat.Type.ime())
             vista.setPadding(barras.left, barras.top, barras.right, 0)
-            binding.navigationContainer.setPadding(0, 0, 0, barras.bottom)
+            binding.navigationContainer.setPadding(0, 0, 0, maxOf(barras.bottom, teclado.bottom))
             insets
         }
     }

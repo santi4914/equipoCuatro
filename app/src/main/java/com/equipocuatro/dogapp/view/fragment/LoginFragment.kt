@@ -1,22 +1,26 @@
 package com.equipocuatro.dogapp.view.fragment
 
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
-import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.equipocuatro.dogapp.R
 import com.equipocuatro.dogapp.databinding.FragmentLoginBinding
+import com.equipocuatro.dogapp.model.UserRequest
+import com.equipocuatro.dogapp.viewmodel.LoginViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class LoginFragment : Fragment() {
     private lateinit var binding: FragmentLoginBinding
-    private lateinit var biometricPrompt: BiometricPrompt
-    private lateinit var promptInfo: BiometricPrompt.PromptInfo
+    private val loginViewModel: LoginViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -29,38 +33,58 @@ class LoginFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        configurarBiometria()
         controladores()
+        observadorViewModel()
     }
 
     private fun controladores() {
-        binding.lottieHuella.setOnClickListener {
-            biometricPrompt.authenticate(promptInfo)
+        binding.etEmail.doAfterTextChanged { validarCampos() }
+        binding.etPassword.doAfterTextChanged { validarCampos() }
+        binding.btnLogin.setOnClickListener { loginUser() }
+        binding.tvRegistrate.setOnClickListener { registerUser() }
+        validarCampos()
+    }
+
+    private fun validarCampos() {
+        val llenos = loginViewModel.camposLlenos(email(), password())
+        binding.btnLogin.isEnabled = llenos
+        binding.btnLogin.setTypeface(null, if (llenos) Typeface.BOLD else Typeface.NORMAL)
+        binding.tvRegistrate.isEnabled = llenos
+    }
+
+    private fun loginUser() {
+        loginViewModel.loginUser(email().trim(), password())
+    }
+
+    private fun registerUser() {
+        loginViewModel.registerUser(UserRequest(email().trim(), password()))
+    }
+
+    private fun observadorViewModel() {
+        loginViewModel.isLogin.observe(viewLifecycleOwner) { isLogin ->
+            if (isLogin) {
+                irAlHome()
+            } else {
+                Toast.makeText(context, getString(R.string.loginIncorrecto), Toast.LENGTH_SHORT).show()
+            }
+        }
+        loginViewModel.isRegister.observe(viewLifecycleOwner) { userResponse ->
+            if (userResponse.isRegister) {
+                irAlHome()
+            } else {
+                Toast.makeText(context, getString(R.string.errorRegistro), Toast.LENGTH_SHORT).show()
+            }
+        }
+        loginViewModel.progressState.observe(viewLifecycleOwner) { status ->
+            binding.progress.isVisible = status
         }
     }
 
-    private fun configurarBiometria() {
-        val executor = ContextCompat.getMainExecutor(requireContext())
-        biometricPrompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                super.onAuthenticationSucceeded(result)
-                findNavController().navigate(R.id.action_loginFragment_to_homeFragment)
-            }
-
-            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                super.onAuthenticationError(errorCode, errString)
-                if (errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON &&
-                    errorCode != BiometricPrompt.ERROR_USER_CANCELED
-                ) {
-                    Toast.makeText(context, errString, Toast.LENGTH_SHORT).show()
-                }
-            }
-        })
-        promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(getString(R.string.tituloBiometria))
-            .setSubtitle(getString(R.string.subtituloBiometria))
-            .setNegativeButtonText(getString(R.string.cancelar))
-            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
-            .build()
+    private fun irAlHome() {
+        findNavController().navigate(R.id.action_loginFragment_to_homeFragment)
     }
+
+    private fun email() = binding.etEmail.text.toString()
+
+    private fun password() = binding.etPassword.text.toString()
 }
