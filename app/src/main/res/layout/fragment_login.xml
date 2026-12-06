@@ -19,7 +19,7 @@
                 android:id="@+id/ivPerro"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="56dp"
+                android:layout_marginTop="20dp"
                 android:adjustViewBounds="true"
                 android:contentDescription="@string/descripcionPerro"
                 android:src="@drawable/img_perro"
@@ -27,7 +27,7 @@
                 app:layout_constraintHorizontal_bias="1.0"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintWidth_percent="0.6" />
+                app:layout_constraintWidth_percent="0.41" />
 
             <TextView
                 android:id="@+id/tvTitulo"
@@ -36,11 +36,11 @@
                 android:fontFamily="@font/lilita_one"
                 android:text="@string/tituloLogin"
                 android:textColor="@color/white"
-                android:textSize="64sp"
+                android:textSize="56sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintBottom_toBottomOf="@id/ivPerro"
-                app:layout_constraintStart_toStartOf="parent" />
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivPerro" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilEmail"
@@ -48,11 +48,13 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="44dp"
                 android:layout_marginEnd="16dp"
                 android:hint="@string/hintEmail"
                 android:textColorHint="@color/white"
                 app:boxStrokeColor="@color/borde_campo_login"
+                app:boxStrokeWidth="2dp"
+                app:boxStrokeWidthFocused="2dp"
                 app:cursorColor="@color/white"
                 app:hintTextColor="@color/white"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -65,6 +67,8 @@
                     android:layout_height="wrap_content"
                     android:inputType="textEmailAddress"
                     android:maxLength="40"
+                    android:paddingTop="18dp"
+                    android:paddingBottom="18dp"
                     android:textColor="@color/white" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -74,11 +78,13 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="50dp"
                 android:layout_marginEnd="16dp"
                 android:hint="@string/hintPassword"
                 android:textColorHint="@color/white"
                 app:boxStrokeColor="@color/borde_campo_login"
+                app:boxStrokeWidth="2dp"
+                app:boxStrokeWidthFocused="2dp"
                 app:cursorColor="@color/white"
                 app:hintTextColor="@color/white"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -91,23 +97,28 @@
                     android:layout_height="wrap_content"
                     android:inputType="numberPassword"
                     android:maxLength="6"
+                    android:paddingTop="18dp"
+                    android:paddingBottom="18dp"
                     android:textColor="@color/white" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLogin"
                 android:layout_width="0dp"
-                android:layout_height="52dp"
+                android:layout_height="45dp"
                 android:layout_marginStart="32dp"
-                android:layout_marginTop="44dp"
+                android:layout_marginTop="64dp"
                 android:layout_marginEnd="32dp"
                 android:enabled="false"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:text="@string/login"
                 android:textAllCaps="false"
                 android:textColor="@color/texto_boton_login"
                 android:textSize="16sp"
+                android:textStyle="bold"
                 app:backgroundTint="@color/rosado"
-                app:cornerRadius="26dp"
+                app:cornerRadius="23dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tilPassword" />
@@ -116,12 +127,12 @@
                 android:id="@+id/tvRegistrate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="35dp"
                 android:enabled="false"
                 android:padding="8dp"
                 android:text="@string/registrate"
-                android:textColor="@color/texto_boton"
-                android:textSize="18sp"
+                android:textColor="@color/white"
+                android:textSize="23sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/btnLogin" />

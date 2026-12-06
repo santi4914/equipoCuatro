@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -123,5 +124,22 @@ class LoginViewModelTest {
 
         // then
         assertEquals(false, loginViewModel.isRegister.value?.isRegister)
+    }
+
+    @Test
+    fun `resultadoMostrado limpia los resultados para que no se repitan`() = runBlocking {
+        // given
+        val userRequest = UserRequest("nuevo@dogapp.com", "123456")
+        `when`(loginRepository.loginUser("medinawalter@gmail.com", "000000")).thenReturn(false)
+        `when`(loginRepository.registerUser(userRequest)).thenReturn(UserResponse(isRegister = false))
+        loginViewModel.loginUser("medinawalter@gmail.com", "000000")
+        loginViewModel.registerUser(userRequest)
+
+        // when
+        loginViewModel.resultadoMostrado()
+
+        // then
+        assertNull(loginViewModel.isLogin.value)
+        assertNull(loginViewModel.isRegister.value)
     }
 }

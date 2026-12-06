@@ -16,11 +16,11 @@ class LoginViewModel @Inject constructor(
     private val loginRepository: LoginRepository
 ) : ViewModel() {
 
-    private val _isRegister = MutableLiveData<UserResponse>()
-    val isRegister: LiveData<UserResponse> = _isRegister
+    private val _isRegister = MutableLiveData<UserResponse?>()
+    val isRegister: LiveData<UserResponse?> = _isRegister
 
-    private val _isLogin = MutableLiveData<Boolean>()
-    val isLogin: LiveData<Boolean> = _isLogin
+    private val _isLogin = MutableLiveData<Boolean?>()
+    val isLogin: LiveData<Boolean?> = _isLogin
 
     private val _progressState = MutableLiveData(false)
     val progressState: LiveData<Boolean> = _progressState
@@ -43,5 +43,11 @@ class LoginViewModel @Inject constructor(
 
     fun camposLlenos(email: String, password: String): Boolean {
         return email.isNotEmpty() && password.isNotEmpty()
+    }
+
+    // Evita que el Toast o la navegacion se repitan al recrear la vista (p. ej. al girar)
+    fun resultadoMostrado() {
+        _isLogin.value = null
+        _isRegister.value = null
     }
 }
