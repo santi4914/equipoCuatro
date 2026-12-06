@@ -1,7 +1,8 @@
 # equipoCuatro — DogApp
 
-DogApp - Agenda de citas para mascotas. Miniproyecto 1 de Desarrollo de Aplicaciones para
-Dispositivos Moviles (Univalle). Equipo 4.
+DogApp - Agenda de citas para mascotas. Miniproyectos 1 y 2 de Desarrollo de Aplicaciones
+para Dispositivos Moviles (Univalle). Equipo 4. La entrega del Miniproyecto 1 quedó marcada
+con la etiqueta `proyecto-1`.
 
 ## Equipo 4
 
@@ -23,6 +24,8 @@ Dispositivos Moviles (Univalle). Equipo 4.
 | Android Gradle Plugin | 9.0.1 (Kotlin integrado de AGP 9) |
 | Gradle (wrapper) | 9.1.0 |
 | KSP | 2.3.14 |
+| Dagger Hilt | 2.61 (con KSP) |
+| Firebase | BoM 35.2.0 (Authentication y Cloud Firestore), plugin Google Services 4.6.0 |
 | JDK | 17 o superior (el JBR que trae Android Studio sirve) |
 | compileSdk / targetSdk / minSdk | 36 / 36 / 24 |
 | Interfaz | Vistas XML + DataBinding (sin Compose) |
@@ -34,17 +37,20 @@ Biometric 1.1.0.
 
 ## Arquitectura
 
-MVVM + Repository, como en las clases 8 y 9 (Room y consumo de API con Retrofit).
+MVVM + Repository con inyección de dependencias con Dagger Hilt. `DogApp` es la clase
+`Application` con `@HiltAndroidApp`. Ni los fragments ni los ViewModels crean instancias de
+Firebase: el recorrido siempre es vista → ViewModel → Repository → Firebase.
 Paquete base `com.equipocuatro.dogapp`:
 
 | Paquete | Contenido |
 |---|---|
 | `model` | `Cita` (entidad de Room; el `id` autogenerado es el turno) y las respuestas de la API (`RazasModelResponse`, `ImagenRazaModelResponse`) |
 | `data` | `CitaDao` y `CitaDB` (base de datos local SQLite con Room) |
-| `webservice` | `RetrofitClient`, `ApiService` y `ApiUtils`: consumo de la API dog.ceo con Retrofit |
-| `repository` | `CitaRepository`: acceso a Room y a la API en `Dispatchers.IO` con corrutinas |
-| `viewmodel` | `CitaViewModel`: `LiveData` de las citas, de las razas y del estado de carga |
-| `view` | `MainActivity` (contenedor de Navigation) y `fragment`, `adapter`, `viewholder` |
+| `webservice` | `ApiService`: endpoints de la API dog.ceo con Retrofit |
+| `di` | `Module`: módulo de Dagger Hilt (`@InstallIn(SingletonComponent::class)`) que provee con `@Provides` y `@Singleton` la base de datos, el DAO, Retrofit, `ApiService`, `FirebaseAuth` y `FirebaseFirestore` |
+| `repository` | `CitaRepository` (`@Inject constructor`): acceso a los datos y a la API en `Dispatchers.IO` con corrutinas |
+| `viewmodel` | `CitaViewModel` (`@HiltViewModel`): `LiveData` de las citas, de las razas y del estado de carga |
+| `view` | `MainActivity` (`@AndroidEntryPoint`, contenedor de Navigation) y `fragment`, `adapter`, `viewholder` |
 | `utils` | `Constants` (base de datos, claves de los `Bundle` y URL de la API) |
 
 Navegación (`res/navigation/nav_graph.xml`), destino inicial **Login**:
@@ -71,9 +77,13 @@ La cita seleccionada viaja entre fragments en un `Bundle` con la clave
    ```bash
    git clone https://github.com/santi4914/equipoCuatro.git
    ```
-2. Abrir la carpeta en Android Studio (**File › Open**) y esperar el *Gradle Sync*.
+2. Copiar el archivo `google-services.json` del proyecto de Firebase del equipo
+   (`equipocuatro-dogapp`) en la carpeta `app/`. **No está en el repositorio**: se comparte
+   por el grupo del equipo. Sin él, Gradle se detiene con «File google-services.json is
+   missing».
+3. Abrir la carpeta en Android Studio (**File › Open**) y esperar el *Gradle Sync*.
    Android Studio crea `local.properties` con la ruta del SDK (ese archivo no se sube).
-3. Elegir el emulador y pulsar **Run ›** (`app`).
+4. Elegir el emulador y pulsar **Run ›** (`app`).
 
 Desde la terminal (en la raíz del proyecto):
 
@@ -127,8 +137,10 @@ docs: describe how to run the app
 
 ### Secretos
 
-La API de dog.ceo es pública y no necesita llaves. Si más adelante se necesita alguna, va
-en un archivo `.env` (ignorado por git) y se documenta en un `.env.example` sin valores reales.
+La API de dog.ceo es pública y no necesita llaves. La configuración de Firebase
+(`app/google-services.json`, con la llave de la API del proyecto) está en `.gitignore` y no se
+sube. Si más adelante se necesita otra llave, va en un archivo `.env` (ignorado por git) y se
+documenta en un `.env.example` sin valores reales.
 
 ## Créditos de recursos
 

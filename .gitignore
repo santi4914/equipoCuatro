@@ -10,3 +10,6 @@
 .kotlin
 local.properties
 .env
+
+# Firebase config of the team project (shared privately, never committed)
+google-services.json

@@ -18,7 +18,9 @@ import com.equipocuatro.dogapp.databinding.FragmentEditarCitaBinding
 import com.equipocuatro.dogapp.model.Cita
 import com.equipocuatro.dogapp.utils.Constants
 import com.equipocuatro.dogapp.viewmodel.CitaViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class EditarCitaFragment : Fragment() {
     private lateinit var binding: FragmentEditarCitaBinding
     private val citaViewModel: CitaViewModel by viewModels()

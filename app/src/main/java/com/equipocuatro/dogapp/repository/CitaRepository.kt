@@ -2,17 +2,19 @@ package com.equipocuatro.dogapp.repository
 
 import android.content.Context
 import com.equipocuatro.dogapp.R
-import com.equipocuatro.dogapp.data.CitaDB
 import com.equipocuatro.dogapp.data.CitaDao
 import com.equipocuatro.dogapp.model.Cita
 import com.equipocuatro.dogapp.webservice.ApiService
-import com.equipocuatro.dogapp.webservice.ApiUtils
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
-class CitaRepository(val context: Context) {
-    private val citaDao: CitaDao = CitaDB.getDatabase(context).citaDao()
-    private val apiService: ApiService = ApiUtils.getApiService()
+class CitaRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val citaDao: CitaDao,
+    private val apiService: ApiService
+) {
 
     suspend fun saveCita(cita: Cita, messageResponse: (String) -> Unit) {
         try {

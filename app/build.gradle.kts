@@ -1,6 +1,8 @@
 plugins {
     id("com.android.application")
     id("com.google.devtools.ksp")
+    id("com.google.gms.google-services")
+    id("com.google.dagger.hilt.android")
 }
 
 android {
@@ -81,6 +83,16 @@ dependencies {
 
     // Lottie (animacion de la huella)
     implementation("com.airbnb.android:lottie:6.7.1")
+
+    // Dagger Hilt
+    implementation("com.google.dagger:hilt-android:2.61")
+    ksp("com.google.dagger:hilt-android-compiler:2.61")
+
+    // Firebase (Authentication y Firestore)
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0")
 
     // Huella (biometria)
     implementation("androidx.biometric:biometric:1.1.0")

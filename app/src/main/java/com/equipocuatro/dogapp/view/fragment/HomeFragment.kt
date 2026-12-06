@@ -14,7 +14,9 @@ import com.equipocuatro.dogapp.databinding.FragmentHomeBinding
 import com.equipocuatro.dogapp.utils.Constants
 import com.equipocuatro.dogapp.view.adapter.CitaAdapter
 import com.equipocuatro.dogapp.viewmodel.CitaViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class HomeFragment : Fragment() {
     private lateinit var binding: FragmentHomeBinding
     private val citaViewModel: CitaViewModel by viewModels()
