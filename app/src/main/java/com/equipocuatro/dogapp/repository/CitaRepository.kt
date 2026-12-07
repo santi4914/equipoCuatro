@@ -38,7 +38,7 @@ class CitaRepository @Inject constructor(
                     telefono = document.get("telefono").toString(),
                     sintoma = document.get("sintoma").toString(),
                     urlImagen = document.get("urlImagen").toString()
-                )
+                ).apply { firestoreId = document.id }
                 listCitas.add(cita)
             }
             listCitas.sortedBy { it.id }.toMutableList()
@@ -47,13 +47,16 @@ class CitaRepository @Inject constructor(
 
     suspend fun deleteCita(cita: Cita) {
         withContext(Dispatchers.IO) {
-            citaDao.deleteCita(cita)
+            require(cita.firestoreId.isNotBlank()) { "La cita no tiene documento en Firestore" }
+            firestore.collection(COLECCION_CITAS).document(cita.firestoreId).delete().await()
         }
     }
 
     suspend fun updateCita(cita: Cita) {
         withContext(Dispatchers.IO) {
-            citaDao.updateCita(cita)
+            require(cita.firestoreId.isNotBlank()) { "La cita no tiene documento en Firestore" }
+            firestore.collection(COLECCION_CITAS).document(cita.firestoreId)
+                .update(cita.toDocument()).await()
         }
     }
 

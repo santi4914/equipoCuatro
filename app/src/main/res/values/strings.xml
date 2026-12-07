@@ -36,6 +36,7 @@
 
     <string name="citaGuardada">Cita guardada correctamente</string>
     <string name="errorGuardarCita">No se pudo guardar la cita. Inténtalo de nuevo.</string>
+    <string name="errorEliminarCita">No se pudo eliminar la cita. Inténtalo de nuevo.</string>
     <string name="errorCargarCitas">No se pudieron cargar las citas.</string>
     <string name="errorImagenRaza">No se pudo obtener la imagen de la raza</string>
     <string name="citaActualizada">Cita actualizada correctamente</string>

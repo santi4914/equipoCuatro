@@ -169,6 +169,41 @@ class CitaViewModelTest {
     }
 
     @Test
+    fun `deleteCita publica exito solo despues de eliminar`() = runBlocking {
+        // given
+        val cita = nuevaCita().apply { firestoreId = "documento-aleatorio" }
+        `when`(citaRepository.deleteCita(cita)).thenAnswer {
+            assertEquals(true, citaViewModel.progressState.value)
+            assertEquals(null, citaViewModel.deleteResult.value)
+            Unit
+        }
+
+        // when
+        citaViewModel.deleteCita(cita)
+
+        // then
+        verify(citaRepository).deleteCita(cita)
+        assertEquals(true, citaViewModel.deleteResult.value)
+        assertEquals(false, citaViewModel.progressState.value)
+        citaViewModel.consumeDeleteResult()
+        assertEquals(null, citaViewModel.deleteResult.value)
+    }
+
+    @Test
+    fun `deleteCita con error conserva la pantalla y permite reintentar`() = runBlocking {
+        // given
+        val cita = nuevaCita()
+        `when`(citaRepository.deleteCita(cita)).thenThrow(IllegalStateException("offline"))
+
+        // when
+        citaViewModel.deleteCita(cita)
+
+        // then
+        assertEquals(false, citaViewModel.deleteResult.value)
+        assertEquals(false, citaViewModel.progressState.value)
+    }
+
+    @Test
     fun `getRazas publica las sugerencias de la API`() = runBlocking {
         // given
         val razas = mutableListOf("akita", "pug")

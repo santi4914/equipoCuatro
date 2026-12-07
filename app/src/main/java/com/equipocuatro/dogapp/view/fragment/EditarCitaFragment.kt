@@ -85,7 +85,7 @@ class EditarCitaFragment : Fragment() {
             telefono = binding.etTelefono.text.toString(),
             sintoma = cita.sintoma,
             urlImagen = urlImagen
-        )
+        ).apply { firestoreId = cita.firestoreId }
         citaViewModel.updateCita(citaEditada) { actualizada ->
             if (actualizada) {
                 Toast.makeText(context, getString(R.string.citaActualizada), Toast.LENGTH_SHORT)

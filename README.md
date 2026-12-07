@@ -118,25 +118,32 @@ cuando los dos campos tienen texto.
 
 Los usuarios creados se ven en la consola de Firebase, en **Authentication › Users**.
 
-### Nueva cita (HU 3.0)
+### Nueva cita y detalle (HU 3.0 y HU 4.0)
 
-- Las razas se obtienen con Retrofit y se sugieren desde dos letras. Los campos de
-  mascota, propietario y teléfono admiten hasta 15, 30 y 10 caracteres. El teléfono
-  solo admite números y el botón se habilita al completar los cuatro campos.
-  Sin síntoma, se muestra «Selecciona un síntoma».
-- Al guardar se pide una imagen de la raza. Room genera el turno numérico del enunciado
-  y se guardan los datos y la URL en la colección `citas` de Firestore con una clave
-  automática. Home carga las citas ordenadas por turno. Los turnos son por instalación.
-- El formulario muestra un indicador durante el guardado y vuelve al Home después de
-  la confirmación de Firestore. Un error de imagen o de guardado permite reintentar.
-  El ViewModel conserva el resultado al girar el teléfono e impide envíos duplicados.
+- Nueva Cita obtiene las razas con Retrofit y ofrece sugerencias desde dos letras.
+  Los campos de mascota, propietario y teléfono admiten hasta 15, 30 y 10 caracteres;
+  el teléfono solo admite números. El botón se habilita al completar los cuatro campos.
+  Sin síntoma, muestra «Selecciona un síntoma».
+- Al guardar, se pide una imagen de la raza elegida. Room genera el turno numérico
+  del enunciado y se guardan todos los datos, incluida la URL, en la colección `citas`
+  de Firestore con una clave de documento automática. El Home carga esas citas ordenadas
+  por turno. El turno se genera por instalación; la clave de Firestore identifica la cita
+  incluso si dos dispositivos generan el mismo turno.
+- El detalle usa los datos cargados de Firestore y conserva su clave en el `Bundle`.
+  Eliminar borra ese documento y regresa al Home solo al terminar correctamente.
+  Editar recibe la misma clave y actualiza ese documento.
+- Durante el guardado o la eliminación se muestra un indicador de carga. Si falla la
+  imagen, el guardado o la eliminación, aparece un mensaje y se permite reintentar.
+  Los resultados de guardar y eliminar permanecen en el ViewModel al girar el teléfono.
 
-Para comprobarlo manualmente, crear una cita, verificar sus datos e imagen en Home y
-comprobar su documento en Firestore. Repetir sin conexión: no debe informar éxito antes
-de la confirmación. El usuario autenticado debe poder leer y escribir `citas`.
+Para comprobarlo manualmente, crear una cita, verificarla en Home y en Firestore,
+abrir su detalle y eliminarla. Debe desaparecer de ambos. Repetir sin conexión:
+la app no debe informar éxito antes de la confirmación de Firestore.
+El proyecto Firebase debe permitir al usuario autenticado leer y escribir `citas`.
 
-Las pruebas de `CitaViewModelTest` cubren lista, razas, guardado y errores;
-`CitaRepositoryTest` comprueba el turno, los campos enviados a Firestore y los errores.
+Las pruebas de `CitaViewModelTest` cubren lista, razas, guardado con imagen y eliminación,
+incluidos errores; `CitaRepositoryTest` comprueba el turno y los campos enviados a
+Firestore, la conservación de la clave y la propagación de errores. Ejecutar con:
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug

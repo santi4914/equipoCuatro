@@ -30,6 +30,9 @@ class CitaViewModel @Inject constructor(
     private val _saveResult = MutableLiveData<SaveResult?>()
     val saveResult: LiveData<SaveResult?> = _saveResult
 
+    private val _deleteResult = MutableLiveData<Boolean?>()
+    val deleteResult: LiveData<Boolean?> = _deleteResult
+
     private val _listError = MutableLiveData(false)
     val listError: LiveData<Boolean> = _listError
 
@@ -73,22 +76,24 @@ class CitaViewModel @Inject constructor(
         }
     }
 
-    fun deleteCita(cita: Cita, onComplete: (Boolean) -> Unit) {
+    fun deleteCita(cita: Cita) {
+        if (_progressState.value == true) return
+        _progressState.value = true
         viewModelScope.launch {
-            _progressState.value = true
-            val eliminada = try {
+            try {
                 citaRepository.deleteCita(cita)
-                true
+                _deleteResult.value = true
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                false
+                _deleteResult.value = false
             } finally {
                 _progressState.value = false
             }
-            onComplete(eliminada)
         }
     }
+
+    fun consumeDeleteResult() { _deleteResult.value = null }
 
     fun getRazas() {
         if (_listRazas.value != null || _progressState.value == true) return

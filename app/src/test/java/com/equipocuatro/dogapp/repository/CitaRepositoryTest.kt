@@ -6,7 +6,9 @@ import com.equipocuatro.dogapp.webservice.ApiService
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.QuerySnapshot
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -23,6 +25,8 @@ class CitaRepositoryTest {
     @Mock lateinit var firestore: FirebaseFirestore
     @Mock lateinit var collection: CollectionReference
     @Mock lateinit var document: DocumentReference
+    @Mock lateinit var snapshot: DocumentSnapshot
+    @Mock lateinit var query: QuerySnapshot
     private lateinit var mocks: AutoCloseable
     private lateinit var repository: CitaRepository
 
@@ -57,6 +61,37 @@ class CitaRepositoryTest {
 
         // then
         verify(collection).add(fields)
+        Unit
+    }
+
+    @Test
+    fun `getListCitas conserva la clave real del documento para detalle y eliminacion`() = runBlocking {
+        // given
+        `when`(collection.get()).thenReturn(Tasks.forResult(query))
+        `when`(query.documents).thenReturn(listOf(snapshot))
+        `when`(snapshot.id).thenReturn("clave-aleatoria")
+        fields.forEach { (key, value) -> `when`(snapshot.get(key)).thenReturn(value) }
+
+        // when
+        val result = repository.getListCitas().single()
+
+        // then
+        assertEquals(cita, result)
+        assertEquals("clave-aleatoria", result.firestoreId)
+    }
+
+    @Test
+    fun `deleteCita usa la clave de Firestore aunque el turno sea distinto`() = runBlocking {
+        // given
+        cita.firestoreId = "clave-aleatoria"
+        `when`(collection.document("clave-aleatoria")).thenReturn(document)
+        `when`(document.delete()).thenReturn(Tasks.forResult<Void>(null))
+
+        // when
+        repository.deleteCita(cita)
+
+        // then
+        verify(document).delete()
         Unit
     }
 
