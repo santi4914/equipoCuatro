@@ -47,7 +47,7 @@ Paquete base `com.equipocuatro.dogapp`:
 | `data` | `CitaDao` y `CitaDB` (base de datos local SQLite con Room) |
 | `webservice` | `ApiService`: endpoints de la API dog.ceo con Retrofit |
 | `di` | `Module`: módulo de Dagger Hilt (`@InstallIn(SingletonComponent::class)`) que provee con `@Provides` y `@Singleton` la base de datos, el DAO, Retrofit, `ApiService`, `FirebaseAuth` y `FirebaseFirestore` |
-| `repository` | `CitaRepository` (`@Inject constructor`): acceso a los datos y a la API en `Dispatchers.IO` con corrutinas; `LoginRepository`: registro e inicio de sesión con Firebase Authentication |
+| `repository` | `CitaRepository` (`@Inject constructor`): citas en Firestore, turnos generados con Room y API en `Dispatchers.IO` con corrutinas; `LoginRepository`: registro e inicio de sesión con Firebase Authentication |
 | `viewmodel` | `CitaViewModel` (`@HiltViewModel`): `LiveData` de las citas, de las razas y del estado de carga; `LoginViewModel` (`@HiltViewModel`): resultado del login y del registro; `SplashViewModel` (`@HiltViewModel`): espera de 5 s antes del login |
 | `view` | `MainActivity` (`@AndroidEntryPoint`, contenedor de Navigation) y `fragment`, `adapter`, `viewholder` |
 | `utils` | `Constants` (base de datos, claves de los `Bundle` y URL de la API) |
@@ -117,6 +117,37 @@ cuando los dos campos tienen texto.
    no coinciden, muestra el Toast «Login incorrecto».
 
 Los usuarios creados se ven en la consola de Firebase, en **Authentication › Users**.
+
+### Nueva cita y detalle (HU 3.0 y HU 4.0)
+
+- Nueva Cita obtiene las razas con Retrofit y ofrece sugerencias desde dos letras.
+  Los campos de mascota, propietario y teléfono admiten hasta 15, 30 y 10 caracteres;
+  el teléfono solo admite números. El botón se habilita al completar los cuatro campos.
+  Sin síntoma, muestra «Selecciona un síntoma».
+- Al guardar, se pide una imagen de la raza elegida. Room genera el turno numérico
+  del enunciado y se guardan todos los datos, incluida la URL, en la colección `citas`
+  de Firestore con una clave de documento automática. El Home carga esas citas ordenadas
+  por turno. El turno se genera por instalación; la clave de Firestore identifica la cita
+  incluso si dos dispositivos generan el mismo turno.
+- El detalle usa los datos cargados de Firestore y conserva su clave en el `Bundle`.
+  Eliminar borra ese documento y regresa al Home solo al terminar correctamente.
+  Editar recibe la misma clave y actualiza ese documento.
+- Durante el guardado o la eliminación se muestra un indicador de carga. Si falla la
+  imagen, el guardado o la eliminación, aparece un mensaje y se permite reintentar.
+  Los resultados de guardar y eliminar permanecen en el ViewModel al girar el teléfono.
+
+Para comprobarlo manualmente, crear una cita, verificarla en Home y en Firestore,
+abrir su detalle y eliminarla. Debe desaparecer de ambos. Repetir sin conexión:
+la app no debe informar éxito antes de la confirmación de Firestore.
+El proyecto Firebase debe permitir al usuario autenticado leer y escribir `citas`.
+
+Las pruebas de `CitaViewModelTest` cubren lista, razas, guardado con imagen y eliminación,
+incluidos errores; `CitaRepositoryTest` comprueba el turno y los campos enviados a
+Firestore, la conservación de la clave y la propagación de errores. Ejecutar con:
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+```
 
 ## Flujo de trabajo
 

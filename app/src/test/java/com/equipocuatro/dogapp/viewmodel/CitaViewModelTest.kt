@@ -7,6 +7,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -16,6 +19,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mock
+import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.mockito.MockitoAnnotations
@@ -83,4 +87,148 @@ class CitaViewModelTest {
         assertTrue(citaViewModel.listCitas.value!!.isEmpty())
         assertEquals(false, citaViewModel.progressState.value)
     }
+
+    private fun nuevaCita() = Cita(
+        nombreMascota = "Cory", raza = " Akita ", nombrePropietario = "Walter",
+        telefono = "3001234567", sintoma = "No come", urlImagen = ""
+    )
+
+    @Test
+    fun `saveCita obtiene imagen de la raza y publica exito despues de guardar`() = runBlocking {
+        // given
+        val cita = nuevaCita()
+        val guardada = cita.copy(urlImagen = "https://images.dog.ceo/akita.jpg")
+        `when`(citaRepository.getImagenRaza("akita")).thenReturn(guardada.urlImagen)
+        `when`(citaRepository.saveCita(guardada)).thenAnswer {
+            assertEquals(true, citaViewModel.progressState.value)
+            assertEquals(null, citaViewModel.saveResult.value)
+            Unit
+        }
+
+        // when
+        citaViewModel.saveCita(cita)
+
+        // then
+        verify(citaRepository).saveCita(guardada)
+        assertEquals(CitaViewModel.SaveResult.SAVED, citaViewModel.saveResult.value)
+        assertEquals(false, citaViewModel.progressState.value)
+        citaViewModel.consumeSaveResult()
+        assertEquals(null, citaViewModel.saveResult.value)
+    }
+
+    @Test
+    fun `saveCita sin imagen no guarda y permite reintentar`() = runBlocking {
+        // given
+        val cita = nuevaCita()
+        `when`(citaRepository.getImagenRaza("akita")).thenReturn("")
+
+        // when
+        citaViewModel.saveCita(cita)
+
+        // then
+        verify(citaRepository, never()).saveCita(cita)
+        assertEquals(CitaViewModel.SaveResult.IMAGE_ERROR, citaViewModel.saveResult.value)
+        assertEquals(false, citaViewModel.progressState.value)
+    }
+
+    @Test
+    fun `saveCita con error de Firestore publica error y detiene el loading`() = runBlocking {
+        // given
+        val cita = nuevaCita()
+        val url = "https://images.dog.ceo/akita.jpg"
+        `when`(citaRepository.getImagenRaza("akita")).thenReturn(url)
+        `when`(citaRepository.saveCita(cita.copy(urlImagen = url)))
+            .thenThrow(IllegalStateException("permission denied"))
+
+        // when
+        citaViewModel.saveCita(cita)
+
+        // then
+        assertEquals(CitaViewModel.SaveResult.SAVE_ERROR, citaViewModel.saveResult.value)
+        assertEquals(false, citaViewModel.progressState.value)
+    }
+
+    @Test
+    fun `saveCita ignora dos pulsaciones mientras esta guardando`() = runTest {
+        // given
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val cita = nuevaCita()
+        val guardada = cita.copy(urlImagen = "https://images.dog.ceo/akita.jpg")
+        `when`(citaRepository.getImagenRaza("akita")).thenReturn(guardada.urlImagen)
+
+        // when
+        citaViewModel.saveCita(cita)
+        citaViewModel.saveCita(cita)
+        assertEquals(true, citaViewModel.progressState.value)
+        runCurrent()
+
+        // then
+        verify(citaRepository).saveCita(guardada)
+        assertEquals(CitaViewModel.SaveResult.SAVED, citaViewModel.saveResult.value)
+        assertEquals(false, citaViewModel.progressState.value)
+    }
+
+    @Test
+    fun `deleteCita publica exito solo despues de eliminar`() = runBlocking {
+        // given
+        val cita = nuevaCita().apply { firestoreId = "documento-aleatorio" }
+        `when`(citaRepository.deleteCita(cita)).thenAnswer {
+            assertEquals(true, citaViewModel.progressState.value)
+            assertEquals(null, citaViewModel.deleteResult.value)
+            Unit
+        }
+
+        // when
+        citaViewModel.deleteCita(cita)
+
+        // then
+        verify(citaRepository).deleteCita(cita)
+        assertEquals(true, citaViewModel.deleteResult.value)
+        assertEquals(false, citaViewModel.progressState.value)
+        citaViewModel.consumeDeleteResult()
+        assertEquals(null, citaViewModel.deleteResult.value)
+    }
+
+    @Test
+    fun `deleteCita con error conserva la pantalla y permite reintentar`() = runBlocking {
+        // given
+        val cita = nuevaCita()
+        `when`(citaRepository.deleteCita(cita)).thenThrow(IllegalStateException("offline"))
+
+        // when
+        citaViewModel.deleteCita(cita)
+
+        // then
+        assertEquals(false, citaViewModel.deleteResult.value)
+        assertEquals(false, citaViewModel.progressState.value)
+    }
+
+    @Test
+    fun `getRazas publica las sugerencias de la API`() = runBlocking {
+        // given
+        val razas = mutableListOf("akita", "pug")
+        `when`(citaRepository.getRazas()).thenReturn(razas)
+
+        // when
+        citaViewModel.getRazas()
+
+        // then
+        assertEquals(razas, citaViewModel.listRazas.value)
+        assertEquals(false, citaViewModel.progressState.value)
+    }
+
+    @Test
+    fun `getListCitas con error no lo presenta como lista vacia`() = runBlocking {
+        // given
+        `when`(citaRepository.getListCitas()).thenThrow(IllegalStateException("offline"))
+
+        // when
+        citaViewModel.getListCitas()
+
+        // then
+        assertEquals(true, citaViewModel.listError.value)
+        assertEquals(null, citaViewModel.listCitas.value)
+        assertEquals(false, citaViewModel.progressState.value)
+    }
+
 }

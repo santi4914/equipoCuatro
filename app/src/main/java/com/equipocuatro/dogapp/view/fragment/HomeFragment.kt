@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -43,6 +44,9 @@ class HomeFragment : Fragment() {
     }
 
     private fun observadorViewModel() {
+        citaViewModel.listError.observe(viewLifecycleOwner) { error ->
+            if (error) Toast.makeText(context, R.string.errorCargarCitas, Toast.LENGTH_SHORT).show()
+        }
         observerListCitas()
         observerProgress()
     }

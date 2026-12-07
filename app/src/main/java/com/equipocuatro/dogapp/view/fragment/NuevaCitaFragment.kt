@@ -55,31 +55,22 @@ class NuevaCitaFragment : Fragment() {
     }
 
     private fun saveCita() {
-        val nombreMascota = binding.etNombreMascota.text.toString()
-        val raza = binding.atRaza.text.toString()
-        val nombrePropietario = binding.etNombrePropietario.text.toString()
-        val telefono = binding.etTelefono.text.toString()
+        val nombreMascota = binding.etNombreMascota.text.toString().trim()
+        val raza = binding.atRaza.text.toString().trim()
+        val nombrePropietario = binding.etNombrePropietario.text.toString().trim()
+        val telefono = binding.etTelefono.text.toString().trim()
         val sintoma = binding.spSintomas.selectedItem.toString()
 
-        citaViewModel.getImagenRaza(raza.lowercase()) { urlImagen ->
-            if (urlImagen.isEmpty()) {
-                Toast.makeText(context, getString(R.string.errorImagenRaza), Toast.LENGTH_SHORT)
-                    .show()
-            } else {
-                val cita = Cita(
-                    nombreMascota = nombreMascota,
-                    raza = raza,
-                    nombrePropietario = nombrePropietario,
-                    telefono = telefono,
-                    sintoma = sintoma,
-                    urlImagen = urlImagen
-                )
-                citaViewModel.saveCita(cita) { message ->
-                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                    findNavController().popBackStack()
-                }
-            }
-        }
+        citaViewModel.saveCita(
+            Cita(
+                nombreMascota = nombreMascota,
+                raza = raza,
+                nombrePropietario = nombrePropietario,
+                telefono = telefono,
+                sintoma = sintoma,
+                urlImagen = ""
+            )
+        )
     }
 
     private fun validarDatos() {
@@ -93,7 +84,7 @@ class NuevaCitaFragment : Fragment() {
         for (editText in listEditText) {
             editText.addTextChangedListener {
                 val isListFull = listEditText.all {
-                    it.text.isNotEmpty()
+                    it.text.isNotBlank()
                 }
                 binding.btnGuardarCita.isEnabled = isListFull
                 if (isListFull) {
@@ -106,8 +97,26 @@ class NuevaCitaFragment : Fragment() {
     }
 
     private fun observadorViewModel() {
+        citaViewModel.saveResult.observe(viewLifecycleOwner) { result ->
+            if (result == null) return@observe
+            citaViewModel.consumeSaveResult()
+            val message = when (result) {
+                CitaViewModel.SaveResult.SAVED -> R.string.citaGuardada
+                CitaViewModel.SaveResult.IMAGE_ERROR -> R.string.errorImagenRaza
+                CitaViewModel.SaveResult.SAVE_ERROR -> R.string.errorGuardarCita
+            }
+            Toast.makeText(context, getString(message), Toast.LENGTH_SHORT).show()
+            if (result == CitaViewModel.SaveResult.SAVED) {
+                findNavController().popBackStack()
+            }
+        }
         observerListRazas()
         observerProgress()
+    }
+
+    override fun onDestroyView() {
+        binding.unbind()
+        super.onDestroyView()
     }
 
     private fun observerProgress() {
