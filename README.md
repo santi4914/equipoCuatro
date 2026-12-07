@@ -47,7 +47,7 @@ Paquete base `com.equipocuatro.dogapp`:
 | `data` | `CitaDao` y `CitaDB` (base de datos local SQLite con Room) |
 | `webservice` | `ApiService`: endpoints de la API dog.ceo con Retrofit |
 | `di` | `Module`: módulo de Dagger Hilt (`@InstallIn(SingletonComponent::class)`) que provee con `@Provides` y `@Singleton` la base de datos, el DAO, Retrofit, `ApiService`, `FirebaseAuth` y `FirebaseFirestore` |
-| `repository` | `CitaRepository` (`@Inject constructor`): acceso a los datos y a la API en `Dispatchers.IO` con corrutinas; `LoginRepository`: registro e inicio de sesión con Firebase Authentication |
+| `repository` | `CitaRepository` (`@Inject constructor`): citas en Firestore, turnos generados con Room y API en `Dispatchers.IO` con corrutinas; `LoginRepository`: registro e inicio de sesión con Firebase Authentication |
 | `viewmodel` | `CitaViewModel` (`@HiltViewModel`): `LiveData` de las citas, de las razas y del estado de carga; `LoginViewModel` (`@HiltViewModel`): resultado del login y del registro; `SplashViewModel` (`@HiltViewModel`): espera de 5 s antes del login |
 | `view` | `MainActivity` (`@AndroidEntryPoint`, contenedor de Navigation) y `fragment`, `adapter`, `viewholder` |
 | `utils` | `Constants` (base de datos, claves de los `Bundle` y URL de la API) |
@@ -117,6 +117,30 @@ cuando los dos campos tienen texto.
    no coinciden, muestra el Toast «Login incorrecto».
 
 Los usuarios creados se ven en la consola de Firebase, en **Authentication › Users**.
+
+### Nueva cita (HU 3.0)
+
+- Las razas se obtienen con Retrofit y se sugieren desde dos letras. Los campos de
+  mascota, propietario y teléfono admiten hasta 15, 30 y 10 caracteres. El teléfono
+  solo admite números y el botón se habilita al completar los cuatro campos.
+  Sin síntoma, se muestra «Selecciona un síntoma».
+- Al guardar se pide una imagen de la raza. Room genera el turno numérico del enunciado
+  y se guardan los datos y la URL en la colección `citas` de Firestore con una clave
+  automática. Home carga las citas ordenadas por turno. Los turnos son por instalación.
+- El formulario muestra un indicador durante el guardado y vuelve al Home después de
+  la confirmación de Firestore. Un error de imagen o de guardado permite reintentar.
+  El ViewModel conserva el resultado al girar el teléfono e impide envíos duplicados.
+
+Para comprobarlo manualmente, crear una cita, verificar sus datos e imagen en Home y
+comprobar su documento en Firestore. Repetir sin conexión: no debe informar éxito antes
+de la confirmación. El usuario autenticado debe poder leer y escribir `citas`.
+
+Las pruebas de `CitaViewModelTest` cubren lista, razas, guardado y errores;
+`CitaRepositoryTest` comprueba el turno, los campos enviados a Firestore y los errores.
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+```
 
 ## Flujo de trabajo
 

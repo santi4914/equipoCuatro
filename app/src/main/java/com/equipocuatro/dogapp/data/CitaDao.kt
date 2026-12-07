@@ -11,7 +11,7 @@ import com.equipocuatro.dogapp.model.Cita
 @Dao
 interface CitaDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveCita(cita: Cita)
+    suspend fun saveCita(cita: Cita): Long
 
     @Query("SELECT * FROM Cita ORDER BY id")
     suspend fun getListCitas(): MutableList<Cita>

@@ -1,58 +1,47 @@
 package com.equipocuatro.dogapp.repository
 
-import android.content.Context
-import com.equipocuatro.dogapp.R
 import com.equipocuatro.dogapp.data.CitaDao
 import com.equipocuatro.dogapp.model.Cita
 import com.equipocuatro.dogapp.utils.Constants.COLECCION_CITAS
 import com.equipocuatro.dogapp.webservice.ApiService
 import com.google.firebase.firestore.FirebaseFirestore
-import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class CitaRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
     private val citaDao: CitaDao,
     private val apiService: ApiService,
     private val firestore: FirebaseFirestore
 ) {
 
-    suspend fun saveCita(cita: Cita, messageResponse: (String) -> Unit) {
-        try {
-            withContext(Dispatchers.IO) {
-                citaDao.saveCita(cita)
-            }
-            messageResponse(context.getString(R.string.citaGuardada))
-        } catch (e: Exception) {
-            messageResponse(context.getString(R.string.errorGuardarCita, e.message))
+    suspend fun saveCita(cita: Cita) {
+        withContext(Dispatchers.IO) {
+            // Room asigna el turno; Firestore es la fuente de las citas del Home.
+            val turno = citaDao.saveCita(cita.copy(id = 0)).toInt()
+            firestore.collection(COLECCION_CITAS).add(cita.copy(id = turno).toDocument()).await()
         }
     }
 
     suspend fun getListCitas(): MutableList<Cita> {
         return withContext(Dispatchers.IO) {
-            try {
-                val result = firestore.collection(COLECCION_CITAS).get().await()
-                val listCitas = mutableListOf<Cita>()
-                for (document in result.documents) {
-                    val cita = Cita(
-                        id = document.get("id").toString().toInt(),
-                        nombreMascota = document.get("nombreMascota").toString(),
-                        raza = document.get("raza").toString(),
-                        nombrePropietario = document.get("nombrePropietario").toString(),
-                        telefono = document.get("telefono").toString(),
-                        sintoma = document.get("sintoma").toString(),
-                        urlImagen = document.get("urlImagen").toString()
-                    )
-                    listCitas.add(cita)
-                }
-                listCitas
-            } catch (e: Exception) {
-                e.printStackTrace()
-                mutableListOf()
+            val result = firestore.collection(COLECCION_CITAS).get().await()
+            val listCitas = mutableListOf<Cita>()
+            for (document in result.documents) {
+                val cita = Cita(
+                    id = document.get("id").toString().toInt(),
+                    nombreMascota = document.get("nombreMascota").toString(),
+                    raza = document.get("raza").toString(),
+                    nombrePropietario = document.get("nombrePropietario").toString(),
+                    telefono = document.get("telefono").toString(),
+                    sintoma = document.get("sintoma").toString(),
+                    urlImagen = document.get("urlImagen").toString()
+                )
+                listCitas.add(cita)
             }
+            listCitas.sortedBy { it.id }.toMutableList()
         }
     }
 
@@ -73,6 +62,8 @@ class CitaRepository @Inject constructor(
             try {
                 val response = apiService.getRazas()
                 response.message.keys.toMutableList()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 e.printStackTrace()
                 mutableListOf()
@@ -85,10 +76,22 @@ class CitaRepository @Inject constructor(
             try {
                 val response = apiService.getImagenRaza(raza)
                 response.message
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 e.printStackTrace()
                 ""
             }
         }
     }
+
+    private fun Cita.toDocument(): Map<String, Any> = mapOf(
+        "id" to id,
+        "nombreMascota" to nombreMascota,
+        "raza" to raza,
+        "nombrePropietario" to nombrePropietario,
+        "telefono" to telefono,
+        "sintoma" to sintoma,
+        "urlImagen" to urlImagen
+    )
 }
