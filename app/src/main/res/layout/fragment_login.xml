@@ -117,7 +117,7 @@
                 android:textColor="@color/texto_boton_login"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                app:backgroundTint="@color/rosado"
+                app:backgroundTint="@color/naranja"
                 app:cornerRadius="23dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
