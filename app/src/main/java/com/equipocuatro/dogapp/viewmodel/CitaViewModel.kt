@@ -127,9 +127,12 @@ class CitaViewModel @Inject constructor(
         }
     }
 
+
     fun updateCita(cita: Cita, onComplete: (Boolean) -> Unit) {
+        if (_progressState.value == true) return
+        _progressState.value = true
+
         viewModelScope.launch {
-            _progressState.value = true
             val actualizada = try {
                 citaRepository.updateCita(cita)
                 true
