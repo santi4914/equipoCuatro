@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -13,7 +15,9 @@ import com.equipocuatro.dogapp.databinding.FragmentDetalleCitaBinding
 import com.equipocuatro.dogapp.model.Cita
 import com.equipocuatro.dogapp.utils.Constants
 import com.equipocuatro.dogapp.viewmodel.CitaViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class DetalleCitaFragment : Fragment() {
     private lateinit var binding: FragmentDetalleCitaBinding
     private val citaViewModel: CitaViewModel by viewModels()
@@ -32,6 +36,20 @@ class DetalleCitaFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         dataCita()
         controladores()
+        citaViewModel.progressState.observe(viewLifecycleOwner) { loading ->
+            binding.progress.isVisible = loading
+            binding.fbEliminar.isEnabled = !loading
+            binding.fbEditar.isEnabled = !loading
+        }
+        citaViewModel.deleteResult.observe(viewLifecycleOwner) { eliminada ->
+            if (eliminada == null) return@observe
+            citaViewModel.consumeDeleteResult()
+            if (eliminada) {
+                findNavController().navigate(R.id.action_detalleCitaFragment_to_homeFragment)
+            } else {
+                Toast.makeText(context, R.string.errorEliminarCita, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun dataCita() {
@@ -60,10 +78,11 @@ class DetalleCitaFragment : Fragment() {
     }
 
     private fun deleteCita() {
-        citaViewModel.deleteCita(cita) { eliminada ->
-            if (eliminada) {
-                findNavController().navigate(R.id.action_detalleCitaFragment_to_homeFragment)
-            }
-        }
+        citaViewModel.deleteCita(cita)
+    }
+
+    override fun onDestroyView() {
+        binding.unbind()
+        super.onDestroyView()
     }
 }

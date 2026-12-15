@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/gris_oscuro"
+        tools:context=".view.fragment.SplashFragment">
+
+        <!-- Alturas del pantallazo: el icono al 38 % de la pantalla y el titulo al 63 % -->
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guiaIcono"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent="0.375" />
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guiaTitulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent="0.63" />
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/lottieCorgi"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@string/descripcionAnimacionSplash"
+            app:layout_constraintBottom_toBottomOf="@id/guiaIcono"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/guiaIcono"
+            app:layout_constraintWidth_max="172dp"
+            app:layout_constraintWidth_percent="0.42"
+            app:lottie_autoPlay="true"
+            app:lottie_ignoreDisabledSystemAnimations="true"
+            app:lottie_loop="true"
+            app:lottie_rawRes="@raw/corgi_corriendo" />
+
+        <TextView
+            android:id="@+id/tvTituloSplash"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/lilita_one"
+            android:text="@string/tituloLogin"
+            android:textColor="@color/white"
+            android:textSize="74sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@id/guiaTitulo"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/guiaTitulo" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

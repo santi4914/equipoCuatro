@@ -1,12 +1,9 @@
 package com.equipocuatro.dogapp.model
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
 import java.io.Serializable
 
-@Entity
+// El id es el turno y tambien el nombre del documento en Firestore
 data class Cita(
-    @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val nombreMascota: String,
     val raza: String,

@@ -10,7 +10,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.databinding.DataBindingUtil
 import com.equipocuatro.dogapp.R
 import com.equipocuatro.dogapp.databinding.ActivityMainBinding
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
@@ -25,8 +27,9 @@ class MainActivity : AppCompatActivity() {
     private fun aplicarMargenesDelSistema() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { vista, insets ->
             val barras = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val teclado = insets.getInsets(WindowInsetsCompat.Type.ime())
             vista.setPadding(barras.left, barras.top, barras.right, 0)
-            binding.navigationContainer.setPadding(0, 0, 0, barras.bottom)
+            binding.navigationContainer.setPadding(0, 0, 0, maxOf(barras.bottom, teclado.bottom))
             insets
         }
     }

@@ -6,7 +6,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/fondo_home"
+        android:background="@color/white"
         tools:context=".view.fragment.NuevaCitaFragment">
 
         <androidx.appcompat.widget.Toolbar
@@ -48,6 +48,7 @@
                 android:padding="24dp">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/CampoNuevaCita"
                     android:id="@+id/tilNombreMascota"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -61,11 +62,13 @@
                         android:id="@+id/etNombreMascota"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textColor="@color/black"
                         android:inputType="textPersonName"
                         android:maxLength="15" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/CampoNuevaCita"
                     android:id="@+id/tilRaza"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -80,12 +83,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:completionThreshold="2"
+                        android:textColor="@color/black"
                         android:inputType="text"
                         android:padding="16dp"
                         android:textSize="16sp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/CampoNuevaCita"
                     android:id="@+id/tilNombrePropietario"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -99,11 +104,13 @@
                         android:id="@+id/etNombrePropietario"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textColor="@color/black"
                         android:inputType="textPersonName"
                         android:maxLength="30" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/CampoNuevaCita"
                     android:id="@+id/tilTelefono"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -117,6 +124,7 @@
                         android:id="@+id/etTelefono"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textColor="@color/black"
                         android:inputType="number"
                         android:maxLength="10" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -127,6 +135,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:entries="@array/sintomas"
+                    android:spinnerMode="dropdown"
                     android:minWidth="160dp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tilTelefono" />

@@ -1,0 +1,8 @@
+<resources>
+    <style name="CampoNuevaCita" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/borde_campo_cita</item>
+        <item name="hintTextColor">@color/morado_borde</item>
+        <item name="android:textColorHint">#757575</item>
+        <item name="boxBackgroundColor">@color/white</item>
+    </style>
+</resources>

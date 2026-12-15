@@ -1,0 +1,7 @@
+<resources>
+    <!-- Splash del sistema (Android 12+) del mismo color de la ventana Splash, sin ícono, para que no se vean dos splash seguidos -->
+    <style name="Theme.DogApp" parent="Base.Theme.DogApp">
+        <item name="android:windowSplashScreenBackground">@color/gris_oscuro</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>
