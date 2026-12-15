@@ -109,7 +109,7 @@ class EditarCitaFragment : Fragment() {
         for (editText in listEditText) {
             editText.addTextChangedListener {
                 val isListFull = listEditText.all {
-                    it.text.isNotEmpty()
+                    it.text.toString().isNotBlank()
                 }
                 binding.btnEditarCita.isEnabled = isListFull
                 if (isListFull) {
