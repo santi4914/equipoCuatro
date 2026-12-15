@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.equipocuatro.dogapp.model.Cita
 import com.equipocuatro.dogapp.repository.CitaRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -48,8 +47,6 @@ class CitaViewModel @Inject constructor(
                 }
                 citaRepository.saveCita(cita.copy(urlImagen = url))
                 _saveResult.value = SaveResult.SAVED
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
                 _saveResult.value = SaveResult.SAVE_ERROR
             } finally {
@@ -66,8 +63,6 @@ class CitaViewModel @Inject constructor(
             _listError.value = false
             try {
                 _listCitas.value = citaRepository.getListCitas()
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
                 _listError.value = true
             } finally {
@@ -83,8 +78,6 @@ class CitaViewModel @Inject constructor(
             try {
                 citaRepository.deleteCita(cita)
                 _deleteResult.value = true
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
                 _deleteResult.value = false
             } finally {
@@ -101,8 +94,6 @@ class CitaViewModel @Inject constructor(
             _progressState.value = true
             try {
                 _listRazas.value = citaRepository.getRazas()
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
                 _listRazas.value = mutableListOf()
             } finally {
@@ -116,8 +107,6 @@ class CitaViewModel @Inject constructor(
             _progressState.value = true
             val url = try {
                 citaRepository.getImagenRaza(raza)
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
                 ""
             } finally {
@@ -136,8 +125,6 @@ class CitaViewModel @Inject constructor(
             val actualizada = try {
                 citaRepository.updateCita(cita)
                 true
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
                 false
             } finally {
