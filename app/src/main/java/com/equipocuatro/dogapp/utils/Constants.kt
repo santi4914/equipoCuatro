@@ -1,8 +1,6 @@
 package com.equipocuatro.dogapp.utils
 
 object Constants {
-    const val NAME_BD: String = "dogapp.db"
-
     const val CLAVE_CITA: String = "cita"
 
     const val COLECCION_CITAS: String = "citas"
