@@ -43,7 +43,7 @@ Paquete base `com.equipocuatro.dogapp`:
 
 | Paquete | Contenido |
 |---|---|
-| `model` | `Cita` (el `id` es el turno y `firestoreId` la clave del documento en Firestore), `UserRequest` y `UserResponse` (login y registro) y las respuestas de la API (`RazasModelResponse`, `ImagenRazaModelResponse`) |
+| `model` | `Cita` (el `id` es el turno y también el nombre del documento en Firestore), `UserRequest` y `UserResponse` (login y registro) y las respuestas de la API (`RazasModelResponse`, `ImagenRazaModelResponse`) |
 | `webservice` | `ApiService`: endpoints de la API dog.ceo con Retrofit |
 | `di` | `Module`: módulo de Dagger Hilt (`@InstallIn(SingletonComponent::class)`) que provee con `@Provides` y `@Singleton` Retrofit, `ApiService`, `FirebaseAuth` y `FirebaseFirestore` |
 | `repository` | `CitaRepository` (`@Inject constructor`): citas y turnos en Firestore y API en `Dispatchers.IO` con corrutinas; `LoginRepository`: registro e inicio de sesión con Firebase Authentication |
@@ -127,14 +127,12 @@ Los usuarios creados se ven en la consola de Firebase, en **Authentication › U
   el teléfono solo admite números. El botón se habilita al completar los cuatro campos.
   Sin síntoma, muestra «Selecciona un síntoma».
 - Al guardar, se pide una imagen de la raza elegida y se guardan todos los datos, incluida
-  la URL, en la colección `citas` de Firestore con una clave de documento automática. El
-  turno numérico sale del contador `contadores/citas` (campo `ultimoTurno`), que se
-  incrementa en la misma transacción que crea la cita: no se repite aunque se guarden
-  citas desde varios teléfonos. Si el contador aún no existe, sigue desde el turno más
-  alto ya guardado. El Home carga las citas ordenadas por turno.
-- El detalle usa los datos cargados de Firestore y conserva su clave en el `Bundle`.
-  Eliminar borra ese documento y regresa al Home solo al terminar correctamente.
-  Editar recibe la misma clave y actualiza ese documento.
+  la URL, en la colección `citas` de Firestore, como en el ejemplo de clase:
+  `document(turno.toString()).set(hashMapOf(...))`. El turno es el mayor guardado + 1.
+  El Home carga las citas ordenadas por turno.
+- El detalle usa los datos cargados de Firestore que llegan en el `Bundle`.
+  Eliminar borra el documento del turno y regresa al Home solo al terminar correctamente.
+  Editar vuelve a guardar el mismo documento del turno con `set`.
 - Durante el guardado o la eliminación se muestra un indicador de carga. Si falla la
   imagen, el guardado o la eliminación, aparece un mensaje y se permite reintentar.
   Los resultados de guardar y eliminar permanecen en el ViewModel al girar el teléfono.
@@ -142,12 +140,10 @@ Los usuarios creados se ven en la consola de Firebase, en **Authentication › U
 Para comprobarlo manualmente, crear una cita, verificarla en Home y en Firestore,
 abrir su detalle y eliminarla. Debe desaparecer de ambos. Repetir sin conexión:
 la app no debe informar éxito antes de la confirmación de Firestore.
-El proyecto Firebase debe permitir al usuario autenticado leer y escribir `citas` y
-`contadores`.
+El proyecto Firebase debe permitir al usuario autenticado leer y escribir `citas`.
 
 Las pruebas de `CitaViewModelTest` cubren lista, razas, guardado con imagen y eliminación,
-incluidos errores; `CitaRepositoryTest` comprueba el turno del contador y los campos enviados a
-Firestore, la conservación de la clave y la propagación de errores. Ejecutar con:
+incluidos errores, con JUnit y Mockito como en el ejemplo de clase. Ejecutar con:
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug

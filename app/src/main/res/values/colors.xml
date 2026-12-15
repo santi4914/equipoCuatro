@@ -10,5 +10,6 @@
     <color name="azul_oscuro">#183153</color>
     <color name="morado_borde">#6750A4</color>
     <color name="borde_campo_inactivo">#FF14191D</color>
-    <color name="texto_login_inactivo">#FFA0353D</color>
+    <color name="naranja">#FF9800</color>
+    <color name="texto_login_inactivo">#FF995C00</color>
 </resources>

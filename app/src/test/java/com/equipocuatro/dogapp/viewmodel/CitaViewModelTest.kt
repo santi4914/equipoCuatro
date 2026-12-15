@@ -171,7 +171,7 @@ class CitaViewModelTest {
     @Test
     fun `deleteCita publica exito solo despues de eliminar`() = runBlocking {
         // given
-        val cita = nuevaCita().apply { firestoreId = "documento-aleatorio" }
+        val cita = nuevaCita()
         `when`(citaRepository.deleteCita(cita)).thenAnswer {
             assertEquals(true, citaViewModel.progressState.value)
             assertEquals(null, citaViewModel.deleteResult.value)
@@ -234,9 +234,7 @@ class CitaViewModelTest {
     @Test
     fun `updateCita actualiza la cita y notifica exito`() = runBlocking {
         // Given: una cita existente en Firestore
-        val cita = nuevaCita().apply {
-            firestoreId = "documento-hu5"
-        }
+        val cita = nuevaCita()
 
         `when`(citaRepository.updateCita(cita)).thenAnswer {
             assertEquals(true, citaViewModel.progressState.value)
@@ -259,9 +257,7 @@ class CitaViewModelTest {
     @Test
     fun `updateCita notifica error si falla Firestore`() = runBlocking {
         // Given: el repositorio devuelve un error
-        val cita = nuevaCita().apply {
-            firestoreId = "documento-hu5"
-        }
+        val cita = nuevaCita()
 
         `when`(citaRepository.updateCita(cita))
             .thenThrow(IllegalStateException("permission denied"))
@@ -284,9 +280,7 @@ class CitaViewModelTest {
         // Given: una cita existente en Firestore
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
 
-        val cita = nuevaCita().apply {
-            firestoreId = "documento-hu5"
-        }
+        val cita = nuevaCita()
 
         var cantidadRespuestas = 0
 
