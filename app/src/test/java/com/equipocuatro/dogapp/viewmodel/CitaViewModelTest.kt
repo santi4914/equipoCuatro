@@ -231,4 +231,82 @@ class CitaViewModelTest {
         assertEquals(false, citaViewModel.progressState.value)
     }
 
+    @Test
+    fun `updateCita actualiza la cita y notifica exito`() = runBlocking {
+        // Given: una cita existente en Firestore
+        val cita = nuevaCita().apply {
+            firestoreId = "documento-hu5"
+        }
+
+        `when`(citaRepository.updateCita(cita)).thenAnswer {
+            assertEquals(true, citaViewModel.progressState.value)
+            Unit
+        }
+
+        var resultado: Boolean? = null
+
+        // When: se solicita actualizar la cita
+        citaViewModel.updateCita(cita) { exito ->
+            resultado = exito
+        }
+
+        // Then: se invoca el repositorio y se informa exito
+        verify(citaRepository).updateCita(cita)
+        assertEquals(true, resultado)
+        assertEquals(false, citaViewModel.progressState.value)
+    }
+
+    @Test
+    fun `updateCita notifica error si falla Firestore`() = runBlocking {
+        // Given: el repositorio devuelve un error
+        val cita = nuevaCita().apply {
+            firestoreId = "documento-hu5"
+        }
+
+        `when`(citaRepository.updateCita(cita))
+            .thenThrow(IllegalStateException("permission denied"))
+
+        var resultado: Boolean? = null
+
+        // When: se intenta actualizar la cita
+        citaViewModel.updateCita(cita) { exito ->
+            resultado = exito
+        }
+
+        // Then: se informa el fallo y finaliza el loading
+        verify(citaRepository).updateCita(cita)
+        assertEquals(false, resultado)
+        assertEquals(false, citaViewModel.progressState.value)
+    }
+
+    @Test
+    fun `updateCita ignora solicitudes duplicadas mientras actualiza`() = runTest {
+        // Given: una cita existente en Firestore
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+
+        val cita = nuevaCita().apply {
+            firestoreId = "documento-hu5"
+        }
+
+        var cantidadRespuestas = 0
+
+        // When: el usuario solicita actualizar dos veces
+        citaViewModel.updateCita(cita) {
+            cantidadRespuestas++
+        }
+
+        citaViewModel.updateCita(cita) {
+            cantidadRespuestas++
+        }
+
+        assertEquals(true, citaViewModel.progressState.value)
+
+        runCurrent()
+
+        // Then: el repositorio solo recibe una actualización
+        verify(citaRepository).updateCita(cita)
+        assertEquals(1, cantidadRespuestas)
+        assertEquals(false, citaViewModel.progressState.value)
+    }
+
 }
