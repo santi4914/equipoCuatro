@@ -1,13 +1,9 @@
 package com.equipocuatro.dogapp.model
 
-import androidx.room.Entity
-import androidx.room.Ignore
-import androidx.room.PrimaryKey
 import java.io.Serializable
 
-@Entity
+// El id es el turno que se muestra; firestoreId es la clave del documento en Firestore
 data class Cita(
-    @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val nombreMascota: String,
     val raza: String,
@@ -16,7 +12,5 @@ data class Cita(
     val sintoma: String,
     val urlImagen: String
 ) : Serializable {
-    // Firestore genera esta clave; el id numérico de Room solo es el turno visible.
-    @Ignore
     var firestoreId: String = ""
 }

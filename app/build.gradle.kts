@@ -40,7 +40,6 @@ android {
 
 dependencies {
     val navVersion = "2.10.2"
-    val roomVersion = "2.8.5"
     val lifecycleVersion = "2.11.0"
     val retrofitVersion = "3.0.0"
 
@@ -74,11 +73,6 @@ dependencies {
 
     // LiveData
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:$lifecycleVersion")
-
-    // Room
-    implementation("androidx.room:room-runtime:$roomVersion")
-    implementation("androidx.room:room-ktx:$roomVersion")
-    ksp("androidx.room:room-compiler:$roomVersion")
 
     // Retrofit (API dog.ceo)
     implementation("com.squareup.retrofit2:retrofit:$retrofitVersion")

@@ -30,7 +30,7 @@ con la etiqueta `proyecto-1`.
 | compileSdk / targetSdk / minSdk | 36 / 36 / 24 |
 | Interfaz | Vistas XML + DataBinding (sin Compose) |
 
-Librerías: Navigation 2.10.2, Room 2.8.5, Lifecycle (ViewModel y LiveData) 2.11.0,
+Librerías: Navigation 2.10.2, Lifecycle (ViewModel y LiveData) 2.11.0,
 corrutinas 1.11.0, RecyclerView 1.4.0, CardView 1.0.0, Retrofit 3.0.0 con convertidor Gson
 (API https://dog.ceo/dog-api/), Glide 4.16.0 (imágenes desde una URL) y Lottie 6.7.1 (ícono animado del Splash).
 
@@ -43,14 +43,16 @@ Paquete base `com.equipocuatro.dogapp`:
 
 | Paquete | Contenido |
 |---|---|
-| `model` | `Cita` (entidad de Room; el `id` autogenerado es el turno), `UserRequest` y `UserResponse` (login y registro) y las respuestas de la API (`RazasModelResponse`, `ImagenRazaModelResponse`) |
-| `data` | `CitaDao` y `CitaDB` (base de datos local SQLite con Room) |
+| `model` | `Cita` (el `id` es el turno y `firestoreId` la clave del documento en Firestore), `UserRequest` y `UserResponse` (login y registro) y las respuestas de la API (`RazasModelResponse`, `ImagenRazaModelResponse`) |
 | `webservice` | `ApiService`: endpoints de la API dog.ceo con Retrofit |
-| `di` | `Module`: módulo de Dagger Hilt (`@InstallIn(SingletonComponent::class)`) que provee con `@Provides` y `@Singleton` la base de datos, el DAO, Retrofit, `ApiService`, `FirebaseAuth` y `FirebaseFirestore` |
-| `repository` | `CitaRepository` (`@Inject constructor`): citas en Firestore, turnos generados con Room y API en `Dispatchers.IO` con corrutinas; `LoginRepository`: registro e inicio de sesión con Firebase Authentication |
+| `di` | `Module`: módulo de Dagger Hilt (`@InstallIn(SingletonComponent::class)`) que provee con `@Provides` y `@Singleton` Retrofit, `ApiService`, `FirebaseAuth` y `FirebaseFirestore` |
+| `repository` | `CitaRepository` (`@Inject constructor`): citas y turnos en Firestore y API en `Dispatchers.IO` con corrutinas; `LoginRepository`: registro e inicio de sesión con Firebase Authentication |
 | `viewmodel` | `CitaViewModel` (`@HiltViewModel`): `LiveData` de las citas, de las razas y del estado de carga; `LoginViewModel` (`@HiltViewModel`): resultado del login y del registro; `SplashViewModel` (`@HiltViewModel`): espera de 5 s antes del login |
 | `view` | `MainActivity` (`@AndroidEntryPoint`, contenedor de Navigation) y `fragment`, `adapter`, `viewholder` |
-| `utils` | `Constants` (base de datos, claves de los `Bundle` y URL de la API) |
+| `utils` | `Constants` (colecciones de Firestore, claves de los `Bundle` y URL de la API) |
+
+Los datos viven solo en Firebase: la app no tiene base de datos local (Room se quitó al pasar
+las citas a Firestore).
 
 Navegación (`res/navigation/nav_graph.xml`), destino inicial **Splash**:
 
@@ -124,11 +126,12 @@ Los usuarios creados se ven en la consola de Firebase, en **Authentication › U
   Los campos de mascota, propietario y teléfono admiten hasta 15, 30 y 10 caracteres;
   el teléfono solo admite números. El botón se habilita al completar los cuatro campos.
   Sin síntoma, muestra «Selecciona un síntoma».
-- Al guardar, se pide una imagen de la raza elegida. Room genera el turno numérico
-  del enunciado y se guardan todos los datos, incluida la URL, en la colección `citas`
-  de Firestore con una clave de documento automática. El Home carga esas citas ordenadas
-  por turno. El turno se genera por instalación; la clave de Firestore identifica la cita
-  incluso si dos dispositivos generan el mismo turno.
+- Al guardar, se pide una imagen de la raza elegida y se guardan todos los datos, incluida
+  la URL, en la colección `citas` de Firestore con una clave de documento automática. El
+  turno numérico sale del contador `contadores/citas` (campo `ultimoTurno`), que se
+  incrementa en la misma transacción que crea la cita: no se repite aunque se guarden
+  citas desde varios teléfonos. Si el contador aún no existe, sigue desde el turno más
+  alto ya guardado. El Home carga las citas ordenadas por turno.
 - El detalle usa los datos cargados de Firestore y conserva su clave en el `Bundle`.
   Eliminar borra ese documento y regresa al Home solo al terminar correctamente.
   Editar recibe la misma clave y actualiza ese documento.
@@ -139,10 +142,11 @@ Los usuarios creados se ven en la consola de Firebase, en **Authentication › U
 Para comprobarlo manualmente, crear una cita, verificarla en Home y en Firestore,
 abrir su detalle y eliminarla. Debe desaparecer de ambos. Repetir sin conexión:
 la app no debe informar éxito antes de la confirmación de Firestore.
-El proyecto Firebase debe permitir al usuario autenticado leer y escribir `citas`.
+El proyecto Firebase debe permitir al usuario autenticado leer y escribir `citas` y
+`contadores`.
 
 Las pruebas de `CitaViewModelTest` cubren lista, razas, guardado con imagen y eliminación,
-incluidos errores; `CitaRepositoryTest` comprueba el turno y los campos enviados a
+incluidos errores; `CitaRepositoryTest` comprueba el turno del contador y los campos enviados a
 Firestore, la conservación de la clave y la propagación de errores. Ejecutar con:
 
 ```bash
